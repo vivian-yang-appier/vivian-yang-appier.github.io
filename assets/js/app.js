@@ -66,9 +66,16 @@ var Tracking = (function () {
 })();
 
 /* ---------- Cart ---------- */
-/* Stored in localStorage as [{ id, count }]; names and prices come from the catalog. */
+/*
+ * Stored in localStorage as [{ id, variant, count }]; names and prices come
+ * from the catalog. One line per product + version.
+ */
 var Cart = (function () {
   var KEY = 'shoppingCart';
+
+  function validVariant(product, variant) {
+    return product.versions.length ? product.versions.indexOf(variant) >= 0 : variant === '';
+  }
 
   function load() {
     var raw;
@@ -77,9 +84,10 @@ var Cart = (function () {
     } catch (e) {
       raw = [];
     }
-    // Drop anything that is not a known product (including carts saved by the old one-page site).
+    // Drop anything that is not a known product and version (including carts saved by older versions of the site).
     return raw.filter(function (item) {
-      return item && getProduct(item.id) && item.count > 0;
+      var product = item && getProduct(item.id);
+      return product && typeof item.variant === 'string' && validVariant(product, item.variant) && item.count > 0;
     });
   }
 
@@ -88,61 +96,65 @@ var Cart = (function () {
     updateCartBadge();
   }
 
-  function find(items, id) {
+  function find(items, id, variant) {
     for (var i = 0; i < items.length; i++) {
-      if (items[i].id === id) return i;
+      if (items[i].id === id && items[i].variant === variant) return i;
     }
     return -1;
   }
 
   return {
-    add: function (id, qty) {
+    add: function (id, variant, qty) {
       id = Number(id);
-      qty = Math.max(1, Number(qty) || 1);
+      variant = variant || '';
+      qty = Math.max(1, Math.floor(Number(qty)) || 1);
       var product = getProduct(id);
-      if (!product) return;
+      if (!product || product.status === 'soldout' || !validVariant(product, variant)) return false;
       var items = load();
-      var i = find(items, id);
+      var i = find(items, id, variant);
       if (i >= 0) {
         items[i].count += qty;
       } else {
-        items.push({ id: id, count: qty });
+        items.push({ id: id, variant: variant, count: qty });
         i = items.length - 1;
       }
       save(items);
       Tracking.event('product_added_to_cart', {
         product_name: product.name,
         product_id: product.id,
+        product_variant: variant,
         product_price: product.price,
         product_count: items[i].count
       });
+      return true;
     },
 
-    setCount: function (id, count) {
+    setCount: function (id, variant, count) {
       id = Number(id);
       count = Math.floor(Number(count));
       if (!(count > 0)) {
-        this.remove(id);
+        this.remove(id, variant);
         return;
       }
       var items = load();
-      var i = find(items, id);
+      var i = find(items, id, variant);
       if (i < 0) return;
       items[i].count = count;
       save(items);
     },
 
-    remove: function (id) {
+    remove: function (id, variant) {
       id = Number(id);
       var items = load();
-      var i = find(items, id);
+      var i = find(items, id, variant);
       if (i < 0) return;
       var product = getProduct(id);
       items.splice(i, 1);
       save(items);
       Tracking.event('removed_from_cart', {
         product_name: product.name,
-        product_id: product.id
+        product_id: product.id,
+        product_variant: variant
       });
     },
 
@@ -156,6 +168,7 @@ var Cart = (function () {
         var product = getProduct(item.id);
         return {
           product: product,
+          variant: item.variant,
           count: item.count,
           total: product.price * item.count
         };
@@ -166,7 +179,7 @@ var Cart = (function () {
       return load().reduce(function (sum, item) { return sum + item.count; }, 0);
     },
 
-    totalPrice: function () {
+    subtotal: function () {
       return this.lines().reduce(function (sum, line) { return sum + line.total; }, 0);
     }
   };
@@ -180,32 +193,52 @@ function esc(value) {
 }
 
 function formatPrice(amount) {
-  return '₹ ' + Number(amount).toLocaleString('en-IN');
+  return 'NT$' + Number(amount).toLocaleString('en-US');
 }
 
 function getParam(name) {
   return new URLSearchParams(window.location.search).get(name);
 }
 
-function productCardHtml(p) {
+function priceHtml(p) {
+  return (p.originalPrice ? '<del class="price-original">' + formatPrice(p.originalPrice) + '</del>' : '') +
+    '<div class="price">' + formatPrice(p.price) + '</div>';
+}
+
+function statusBadgeHtml(p) {
+  if (p.status === 'preorder') return '<span class="tag tag-preorder">PRE-ORDER</span>';
+  return '';
+}
+
+/*
+ * A product card. Products with versions link to their page to pick one;
+ * others can be added straight from the card.
+ */
+function productCardHtml(p, colClass) {
   var url = '/product/?id=' + p.id;
+  var action;
+  if (p.status === 'soldout') {
+    action = '<span class="icon-btn disabled" title="已售完"><i class="fas fa-shopping-cart"></i></span>';
+  } else if (p.versions.length) {
+    action = '<a class="icon-btn" href="' + url + '" title="選擇版本"><i class="fas fa-shopping-cart"></i></a>';
+  } else {
+    action = '<button type="button" class="icon-btn" data-add-to-cart="' + p.id + '" title="加入購物車" aria-label="加入購物車">' +
+      '<i class="fas fa-shopping-cart"></i></button>';
+  }
   return '' +
-    '<div class="col-lg-3 col-md-4 col-sm-6">' +
-      '<div class="featured-item">' +
-        '<div class="featured-item-img">' +
-          '<a href="' + url + '"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + '"></a>' +
-        '</div>' +
-        '<div class="content">' +
-          '<h3><a href="' + url + '">' + esc(p.name) + '</a></h3>' +
-          '<hr>' +
-          '<div class="content-in">' +
-            '<h4>' + formatPrice(p.price) + '</h4>' +
-            '<span>(' + p.rating.toFixed(1) + ')<i class="fa fa-star"></i></span>' +
-          '</div>' +
-          '<hr>' +
-          '<div class="featured-content-list">' +
-            '<button type="button" class="default-btn" data-add-to-cart="' + p.id + '">Add to cart</button>' +
-            '<a class="details-link" href="' + url + '">Details</a>' +
+    '<div class="' + (colClass || 'col-6 col-md-4 col-lg-3') + '">' +
+      '<div class="product-card">' +
+        '<a class="product-img" href="' + url + '">' +
+          '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy">' +
+          (p.status === 'soldout' ? '<span class="img-status">已售完</span>' : '') +
+        '</a>' +
+        '<div class="product-body">' +
+          '<div class="tag-row">' + statusBadgeHtml(p) + '</div>' +
+          '<a class="product-name" href="' + url + '">' + esc(p.name) + '</a>' +
+          '<div class="product-foot">' +
+            // Keep an empty original-price line so prices line up across a row.
+            '<div>' + (p.originalPrice ? '' : '<span class="price-original">&nbsp;</span>') + priceHtml(p) + '</div>' +
+            action +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -229,12 +262,12 @@ function showToast(html) {
 
 /* ---------- Header & footer ---------- */
 var SITE_PAGES = [
-  { path: '/',                label: 'Home' },
-  { path: '/products/',       label: 'Products' },
-  { path: '/product/?id=1',   label: 'Product detail' },
-  { path: '/cart/',           label: 'Cart' },
-  { path: '/checkout/',       label: 'Checkout' },
-  { path: '/order-complete/', label: 'Order complete' }
+  { path: '/',                label: '首頁' },
+  { path: '/products/',       label: '商品列表' },
+  { path: '/product/?id=1',   label: '商品頁' },
+  { path: '/cart/',           label: '購物車' },
+  { path: '/checkout/',       label: '結帳' },
+  { path: '/order-complete/', label: '訂單完成' }
 ];
 
 function updateCartBadge() {
@@ -242,6 +275,7 @@ function updateCartBadge() {
   var count = Cart.totalCount();
   for (var i = 0; i < badges.length; i++) {
     badges[i].textContent = count;
+    badges[i].style.display = count ? '' : 'none';
   }
 }
 
@@ -256,8 +290,7 @@ function renderHeader() {
       '<a class="nav-link" href="' + href + '">' + label + '</a></li>';
   }
 
-  var items = navItem('/', 'Home', page === 'home') +
-    navItem('/products/', 'All Products', page === 'products' && !category);
+  var items = navItem('/products/', '全站商品', page === 'products' && !category);
   CATEGORIES.forEach(function (c) {
     items += navItem('/products/?category=' + c.id, c.name, page === 'products' && category === c.id);
   });
@@ -265,20 +298,25 @@ function renderHeader() {
   var q = page === 'products' ? (getParam('q') || '') : '';
 
   el.innerHTML = '' +
-    '<nav class="navbar navbar-expand-lg navbar-dark fixed-top bg-dark">' +
-      '<a class="navbar-brand" href="/"><strong>Shopping</strong></a>' +
+    '<div class="topbar">免運活動：全館超取滿 ' + formatPrice(FREE_SHIPPING_THRESHOLD) + ' 免運費</div>' +
+    '<nav class="navbar navbar-expand-lg navbar-dark site-nav">' +
+      '<a class="navbar-brand" href="/"><span class="brand-mark">ALBUM LAB</span><span class="brand-sub">測試商店</span></a>' +
+      '<a href="/cart/" class="nav-cart d-lg-none ml-auto mr-3" aria-label="購物車">' +
+        '<i class="fas fa-shopping-cart"></i><span class="cart-count">0</span>' +
+      '</a>' +
       '<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" ' +
-        'aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">' +
+        'aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="切換選單">' +
         '<span class="navbar-toggler-icon"></span>' +
       '</button>' +
       '<div class="collapse navbar-collapse" id="navbarSupportedContent">' +
         '<ul class="navbar-nav mr-auto">' + items + '</ul>' +
-        '<form class="form-inline my-2 my-lg-0" action="/products/" method="get" role="search">' +
-          '<input class="form-control mr-sm-2" type="search" name="q" id="search_field" ' +
-            'placeholder="Search" aria-label="Search" value="' + esc(q) + '">' +
+        '<form class="nav-search my-2 my-lg-0" action="/products/" method="get" role="search">' +
+          '<input class="form-control" type="search" name="q" id="search_field" ' +
+            'placeholder="搜尋商品" aria-label="搜尋商品" value="' + esc(q) + '">' +
+          '<button type="submit" aria-label="搜尋"><i class="fas fa-search"></i></button>' +
         '</form>' +
-        '<a href="/cart/" class="btn btn-success my-2 my-sm-0" aria-label="Cart">' +
-          '<i class="fas fa-shopping-cart"></i> <span class="cart-count">0</span>' +
+        '<a href="/cart/" class="nav-cart d-none d-lg-inline-block" aria-label="購物車">' +
+          '<i class="fas fa-shopping-cart"></i><span class="cart-count">0</span>' +
         '</a>' +
       '</div>' +
     '</nav>';
@@ -293,24 +331,23 @@ function renderFooter() {
   el.innerHTML = '' +
     '<footer class="site-footer">' +
       '<div class="container">' +
-        '<div class="footer-title">Test pages</div>' +
+        '<div class="footer-title">測試頁面</div>' +
         '<div class="footer-links">' + links + '</div>' +
-        '<div class="footer-path">Current URL: <code>' + esc(location.pathname + location.search) + '</code></div>' +
+        '<div class="footer-path">目前網址：<code>' + esc(location.pathname + location.search) + '</code></div>' +
+        '<div class="footer-note">本站為測試用商店，藝人與商品皆為虛構，不會實際出貨或收款。</div>' +
       '</div>' +
     '</footer>';
 }
 
-/* "Add to cart" buttons anywhere on any page. */
+/* Quick "add to cart" buttons on product cards (products without versions). */
 document.addEventListener('click', function (event) {
   var btn = event.target.closest('[data-add-to-cart]');
   if (!btn) return;
   event.preventDefault();
-  var id = Number(btn.getAttribute('data-add-to-cart'));
-  var qtyInput = btn.getAttribute('data-qty-input') && document.querySelector(btn.getAttribute('data-qty-input'));
-  var qty = qtyInput ? Number(qtyInput.value) : 1;
-  Cart.add(id, qty);
-  var product = getProduct(id);
-  showToast(esc(product.name) + ' added to cart. <a href="/cart/">View cart</a>');
+  var product = getProduct(btn.getAttribute('data-add-to-cart'));
+  if (product && Cart.add(product.id, '', 1)) {
+    showToast('已加入購物車：' + esc(product.name) + ' <a href="/cart/">查看購物車</a>');
+  }
 });
 
 renderHeader();

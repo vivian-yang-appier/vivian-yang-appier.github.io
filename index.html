@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant-TW">
 
 <head>
     <!-- Google Tag Manager -->
@@ -22,11 +22,11 @@
     <!-- End Google Tag Manager -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Shopping Mall test site">
+    <meta name="description" content="ALBUM LAB 測試商店">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.6.0/css/all.min.css">
     <link rel="stylesheet" href="/assets/css/style.css">
-    <title>Shopping Mall</title>
+    <title>ALBUM LAB 測試商店</title>
 </head>
 
 <body data-page="home">
@@ -39,39 +39,48 @@
     <main class="page">
         <section class="hero">
             <div class="container">
-                <h1>Shopping Mall</h1>
-                <p>A test store with separate pages for home, products, product detail, cart, checkout and order complete.</p>
-                <a class="default-btn" href="/products/">Shop all products</a>
+                <span class="hero-kicker">2027 NEW YEAR PRE-ORDER</span>
+                <h1>新年預購開跑</h1>
+                <p>新專輯、年曆、手燈一次備齊，全館超取滿 NT$1,599 免運。</p>
+                <a class="btn btn-light btn-lg" href="/products/">逛全站商品</a>
             </div>
         </section>
 
         <section class="container">
-            <!-- User upload -->
-            <div class="panel">
-                <h2 class="section-title">User info</h2>
+            <div class="panel member-panel">
+                <h2 class="panel-title">會員資料</h2>
                 <form id="identify-form">
-                    <div class="form-group">
-                        <label for="user">Username</label>
-                        <small id="UserHelp" class="form-text text-muted">Please enter your username here.</small>
-                        <input type="text" class="form-control" id="user" aria-describedby="UserHelp" placeholder="Username">
+                    <div class="form-row">
+                        <div class="form-group col-md-4">
+                            <label for="user">使用者名稱</label>
+                            <input type="text" class="form-control" id="user" placeholder="Username">
+                        </div>
+                        <div class="form-group col-md-3">
+                            <label for="birthday">生日</label>
+                            <input type="text" class="form-control" id="birthday" placeholder="例如 1990-01-31">
+                        </div>
+                        <div class="form-group col-md-3">
+                            <label for="email">Email</label>
+                            <input type="text" class="form-control" id="email" placeholder="Email">
+                        </div>
+                        <div class="form-group col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary-teal btn-block">送出</button>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label for="birthday">Birthday</label>
-                        <input type="text" class="form-control" id="birthday" placeholder="Birthday (e.g. 1990-01-31)">
-                    </div>
-                    <div class="form-group">
-                        <label for="email">Email</label>
-                        <input type="text" class="form-control" id="email" placeholder="Email">
-                    </div>
-                    <button type="submit" class="btn btn-primary">Submit</button>
                 </form>
             </div>
 
             <div class="section-head">
-                <h2 class="section-title">Featured products</h2>
-                <a href="/products/">View all &rarr;</a>
+                <h2 class="section-title">最新上架</h2>
+                <a href="/products/">查看全部 &rsaquo;</a>
             </div>
-            <div class="row" id="featured-products"></div>
+            <div class="row" id="new-arrivals"></div>
+
+            <div class="section-head mt-4">
+                <h2 class="section-title">預購中</h2>
+                <a href="/products/">查看全部 &rsaquo;</a>
+            </div>
+            <div class="row" id="preorders"></div>
         </section>
     </main>
 
