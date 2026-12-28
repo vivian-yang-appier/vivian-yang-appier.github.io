@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6f4e37"/><stop offset="1" stop-color="#c9a27e"/></linearGradient></defs>
+  <rect width="600" height="600" fill="url(#g)"/>
+  <circle cx="420" cy="230" r="40" fill="none" stroke="#fff6ec" stroke-width="3" opacity=".45"/>
+  <circle cx="420" cy="230" r="72" fill="none" stroke="#fff6ec" stroke-width="3" opacity=".45"/>
+  <circle cx="420" cy="230" r="104" fill="none" stroke="#fff6ec" stroke-width="3" opacity=".45"/>
+  <circle cx="420" cy="230" r="136" fill="none" stroke="#fff6ec" stroke-width="3" opacity=".45"/>
+  <circle cx="420" cy="230" r="168" fill="none" stroke="#fff6ec" stroke-width="3" opacity=".45"/>
+  <circle cx="420" cy="230" r="200" fill="none" stroke="#fff6ec" stroke-width="3" opacity=".45"/>
+  <circle cx="420" cy="230" r="232" fill="none" stroke="#fff6ec" stroke-width="3" opacity=".45"/>
+  <circle cx="420" cy="230" r="264" fill="none" stroke="#fff6ec" stroke-width="3" opacity=".45"/>
+  <circle cx="420" cy="230" r="296" fill="none" stroke="#fff6ec" stroke-width="3" opacity=".45"/>
+  <text x="40" y="510" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="56" font-weight="800" fill="#fff6ec">Cold Coffee</text>
+  <text x="40" y="560" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="3" fill="#fff6ec" opacity=".85">RAYNE  ·  DIGITAL SINGLE</text>
+</svg>

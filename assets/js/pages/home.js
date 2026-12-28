@@ -1,6 +1,6 @@
-/* Home page: identify form and featured products. */
+/* Home page: member form, new arrivals and pre-orders. */
 
-// Same attributes as the old one-page site: all three are always sent, even when empty.
+// Same attributes as before: all three are always sent, even when empty.
 function log() {
   var custom_attributes = {
     'email': document.getElementById('email').value,
@@ -8,7 +8,7 @@ function log() {
     'birthday': document.getElementById('birthday').value
   };
   Tracking.identify(custom_attributes);
-  showToast('Identify sent. See the browser console for the payload.');
+  showToast('已送出會員資料，內容可在瀏覽器 console 查看。');
 }
 
 document.getElementById('identify-form').addEventListener('submit', function (event) {
@@ -16,12 +16,12 @@ document.getElementById('identify-form').addEventListener('submit', function (ev
   log();
 });
 
-// One product from each category, then the next one, up to 4 cards.
-var featured = [];
-for (var round = 0; featured.length < 4 && round < PRODUCTS.length; round++) {
-  CATEGORIES.forEach(function (c) {
-    var inCategory = PRODUCTS.filter(function (p) { return p.category === c.id; });
-    if (inCategory[round] && featured.length < 4) featured.push(inCategory[round]);
-  });
+function byNewest(a, b) {
+  return a.releaseDate < b.releaseDate ? 1 : a.releaseDate > b.releaseDate ? -1 : 0;
 }
-document.getElementById('featured-products').innerHTML = featured.map(productCardHtml).join('');
+
+var newest = PRODUCTS.filter(function (p) { return p.status === 'available'; }).sort(byNewest).slice(0, 8);
+document.getElementById('new-arrivals').innerHTML = newest.map(function (p) { return productCardHtml(p); }).join('');
+
+var preorders = PRODUCTS.filter(function (p) { return p.status === 'preorder'; }).sort(byNewest).slice(0, 4);
+document.getElementById('preorders').innerHTML = preorders.map(function (p) { return productCardHtml(p); }).join('');

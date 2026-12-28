@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b6cf6"/><stop offset="1" stop-color="#b8f2e6"/></linearGradient></defs>
+  <rect width="600" height="600" fill="url(#g)"/>
+  <rect x="0" y="0" width="22" height="440" fill="#ffffff" opacity=".12"/>
+  <rect x="50" y="0" width="22" height="440" fill="#ffffff" opacity=".12"/>
+  <rect x="100" y="0" width="22" height="440" fill="#ffffff" opacity=".12"/>
+  <rect x="150" y="0" width="22" height="440" fill="#ffffff" opacity=".12"/>
+  <rect x="200" y="0" width="22" height="440" fill="#ffffff" opacity=".12"/>
+  <rect x="250" y="0" width="22" height="440" fill="#ffffff" opacity=".12"/>
+  <rect x="300" y="0" width="22" height="440" fill="#ffffff" opacity=".12"/>
+  <rect x="350" y="0" width="22" height="440" fill="#ffffff" opacity=".12"/>
+  <rect x="400" y="0" width="22" height="440" fill="#ffffff" opacity=".12"/>
+  <rect x="450" y="0" width="22" height="440" fill="#ffffff" opacity=".12"/>
+  <rect x="500" y="0" width="22" height="440" fill="#ffffff" opacity=".12"/>
+  <rect x="550" y="0" width="22" height="440" fill="#ffffff" opacity=".12"/>
+  <rect x="150" y="110" width="300" height="300" fill="none" stroke="#ffffff" stroke-width="3"/>
+  <text x="40" y="510" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="56" font-weight="800" fill="#ffffff">SLOGAN TOWEL</text>
+  <text x="40" y="560" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="3" fill="#ffffff" opacity=".85">AURORA LANE  ·  OFFICIAL MERCH</text>
+</svg>

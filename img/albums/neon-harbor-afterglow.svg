@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#5b2a86"/></linearGradient></defs>
+  <rect width="600" height="600" fill="url(#g)"/>
+  <circle cx="300" cy="250" r="140" fill="#ffffff" opacity=".9"/>
+  <rect x="0" y="300" width="600" height="8" fill="#5b2a86" opacity=".85"/>
+  <rect x="0" y="322" width="600" height="10" fill="#5b2a86" opacity=".85"/>
+  <rect x="0" y="344" width="600" height="12" fill="#5b2a86" opacity=".85"/>
+  <rect x="0" y="366" width="600" height="14" fill="#5b2a86" opacity=".85"/>
+  <rect x="0" y="388" width="600" height="16" fill="#5b2a86" opacity=".85"/>
+  <rect x="0" y="410" width="600" height="18" fill="#5b2a86" opacity=".85"/>
+  <text x="40" y="510" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="56" font-weight="800" fill="#ffffff">AFTERGLOW</text>
+  <text x="40" y="560" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="3" fill="#ffffff" opacity=".85">NEON HARBOR  ·  THE 5TH MINI ALBUM</text>
+</svg>

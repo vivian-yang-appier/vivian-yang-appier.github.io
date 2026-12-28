@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#151515"/><stop offset="1" stop-color="#3a3a3a"/></linearGradient></defs>
+  <rect width="600" height="600" fill="url(#g)"/>
+  <rect x="282" y="230" width="36" height="230" rx="16" fill="#222" stroke="#7ef9ff" stroke-width="3"/>
+  <circle cx="300" cy="170" r="95" fill="#7ef9ff" opacity=".25"/>
+  <circle cx="300" cy="170" r="70" fill="#7ef9ff" opacity=".8"/>
+  <text x="40" y="510" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="40" font-weight="800" fill="#7ef9ff">LIGHT STICK Ver.2</text>
+  <text x="40" y="560" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="3" fill="#7ef9ff" opacity=".85">NEON HARBOR  ·  OFFICIAL MERCH</text>
+</svg>
